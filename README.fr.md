@@ -27,24 +27,26 @@ Fiche du projet sur mon site : [nholder.fr/projets/nspanel.html](https://nholder
 
 - J'ai gardé tout le HMI de NSPanel Easy : l'ESPHome et le blueprint amont continuent de fonctionner tels quels.
 - Je remplace seulement les images : fond de jour, fond de nuit, écran de démarrage, tuiles allumées et éteintes.
-- Deux thèmes :
+- Trois thèmes :
   - **octobre** : automne le jour (arbre roux, feuilles, cèpes, écureuil), Halloween la nuit (lune, sorcière,
     chauves-souris, citrouilles) ;
   - **novembre** : la Saint-Martin, en papier découpé le jour et en papier vitrail la nuit (cortège à lanternes,
-    oies, cigogne).
+    oies, cigogne) ;
+  - **decembre** : le marché de Noël, un chalet entre des sapins enneigés, éclairé la nuit.
 - Les couleurs de texte de chaque thème sortent dans un `palette.json` (RGB565), à reporter dans les substitutions
   ESPHome du moteur de thème amont.
-- Les deux thèmes partagent la même palette de texte. Passer d'octobre à novembre revient donc à téléverser un autre
+- Les trois thèmes partagent la même palette de texte. Passer d'un mois à l'autre revient donc à téléverser un autre
   TFT, sans recompiler l'ESPHome.
 
 Les dessins viennent de `scripts/art/`. Je les ai repris de l'application de mes écrans muraux, pour que les
-panneaux et les écrans portent le même décor.
+panneaux et les écrans portent le même décor. Le chalet de décembre est découpé dans une illustration générée par une
+IA (OpenAI), une image pour le jour et une pour la nuit.
 
 ## ⚙️ Comment ça marche
 
 ```mermaid
 flowchart LR
-  A["scripts/art/*.ts<br/>dessins SVG"] --> B["render-theme.ts<br/>SVG → PNG RGB565 tramé"]
+  A["scripts/art<br/>dessins SVG, images de décembre"] --> B["render-theme.ts<br/>SVG → PNG RGB565 tramé"]
   B --> C["themes/{thème}/pics<br/>palette.json"]
   C --> D["build.sh images<br/>generate_images.sh amont"]
   D --> E["dist/slots/0..N.png"]
@@ -68,7 +70,8 @@ Quelques choix techniques :
   restent en aplat, car le tramage y dessine des stries.
 - **Textes sur le décor.** Chaque texte du HMI découpe son fond dans l'image de fond. Le décor franc reste dans les
   coins bas et au centre de l'accueil ; ailleurs, seulement des silhouettes pâles.
-- **L'ambre veut dire « allumé ».** Aucun dessin ne prend cette couleur : seule la tuile active est ambre.
+- **L'ambre veut dire « allumé ».** Les dessins évitent cette couleur, pour que seule la tuile active soit ambre. Une
+  exception : les lumières et les étoiles de paille du chalet de décembre.
 - **Tuiles.** Depuis la v2026.11.19, NSPanel Easy prend une image de 100 × 100 par état (`button_dark_off.png`,
   `button_light_on.png`…) et la pose lui-même aux huit emplacements, sur le fond de jour ou de nuit. Mes thèmes
   dessinent les huit tuiles sur une page entière ; `render-theme.ts` découpe la première.
@@ -86,7 +89,7 @@ Quelques choix techniques :
 
 ```sh
 npm install
-node scripts/render-theme.ts octobre      # ou novembre → themes/octobre/
+node scripts/render-theme.ts octobre      # ou novembre, decembre → themes/octobre/
 bash build.sh octobre images              # dans WSL → themes/octobre/dist/slots/
 node scripts/render-preview.ts octobre    # → themes/octobre/dist/preview/*.png
 bash build.sh octobre tft                 # dans WSL → themes/octobre/dist/nspanel_landscape.tft
@@ -134,6 +137,8 @@ Le panneau démarre avec les images de nuit. Le réglage **Background type** de 
 - **[sztupy/nextion-editor-docker](https://github.com/sztupy/nextion-editor-docker)** : l'image Docker
   `sztupy/nextion-scripts` et les scripts AutoHotkey dont dérivent mes versions corrigées.
 - Icônes des maquettes : [Material Design Icons](https://pictogrammers.com/library/mdi/) (`@mdi/js`).
+- Illustration de décembre (`scripts/art/decembre-jour.jpg` et `decembre-nuit.jpg`) : images générées par un modèle
+  d'OpenAI.
 - Mon code et mes dessins : licence MIT, voir [LICENSE](LICENSE).
 
 ## 🤖 Pour les IA et le vibe coding

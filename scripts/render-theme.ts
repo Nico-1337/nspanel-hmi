@@ -4,7 +4,7 @@
  *     copiées par-dessus le dépôt amont avant `generate_images.sh` ;
  *   • `palette.json` : couleurs de texte RGB565 à reporter dans les substitutions ESPHome.
  *
- * Usage : node scripts/render-theme.ts [octobre|novembre]
+ * Usage : node scripts/render-theme.ts [octobre|novembre|decembre]
  */
 import { writeFileSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -13,8 +13,9 @@ import { PNG } from "pngjs";
 import { renderPng } from "./lib.ts";
 import * as octobre from "./themes/octobre.ts";
 import * as novembre from "./themes/novembre.ts";
+import * as decembre from "./themes/decembre.ts";
 
-const THEMES = { octobre, novembre } as const;
+const THEMES = { octobre, novembre, decembre } as const;
 const name = (process.argv[2] ?? "octobre") as keyof typeof THEMES;
 const theme = THEMES[name];
 if (!theme) throw new Error(`thème inconnu : ${name}`);

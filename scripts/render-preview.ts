@@ -7,7 +7,7 @@
  * Ce sont des maquettes : polices système à la place de Sarasa, valeurs relevées dans HA le
  * 2026-10-22 ; la mise en page, les images et les couleurs sont celles du TFT.
  *
- * Usage : node scripts/render-preview.ts [octobre|novembre]
+ * Usage : node scripts/render-preview.ts [octobre|novembre|decembre]
  */
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -16,8 +16,9 @@ import * as mdi from "@mdi/js";
 import { Resvg } from "@resvg/resvg-js";
 import * as octobre from "./themes/octobre.ts";
 import * as novembre from "./themes/novembre.ts";
+import * as decembre from "./themes/decembre.ts";
 
-const THEMES = { octobre, novembre } as const;
+const THEMES = { octobre, novembre, decembre } as const;
 const name = (process.argv[2] ?? "octobre") as keyof typeof THEMES;
 const theme = THEMES[name];
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "themes", name, "dist");
