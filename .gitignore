@@ -1,3 +1,4 @@
 node_modules/
-# Tout ce que produit la chaine (pics, overrides, palette, slots, HMI, TFT) se regenere.
-themes/
+# Tout ce que produit la chaine (pics, palette, slots, HMI, TFT) se regenere.
+# Le « / » du debut compte : sans lui, scripts/themes/ (les sources des themes) est exclu aussi.
+/themes/

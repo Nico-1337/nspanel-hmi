@@ -1,0 +1,3 @@
+* text=auto
+# Lancés par bash dans WSL ou dans le conteneur : une fin de ligne Windows les casse.
+*.sh text eol=lf
