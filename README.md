@@ -21,7 +21,7 @@ macros, but backgrounds and tiles drawn for each season.
 
 *450 × 320 mockups of the "octobre" theme, rebuilt from the actual TFT images.*
 
-Project page on my website: [nholder.fr/en/projects.html#nspanel](https://nholder.fr/en/projects.html#nspanel)
+Project page on my website: [nholder.fr/en/projects/nspanel.html](https://nholder.fr/en/projects/nspanel.html)
 
 ## ✨ What it does
 
@@ -45,7 +45,7 @@ screens carry the same decoration.
 ```mermaid
 flowchart LR
   A["scripts/art/*.ts<br/>SVG drawings"] --> B["render-theme.ts<br/>SVG → dithered RGB565 PNG"]
-  B --> C["themes/{theme}/pics<br/>overrides/ · palette.json"]
+  B --> C["themes/{theme}/pics<br/>palette.json"]
   C --> D["build.sh images<br/>upstream generate_images.sh"]
   D --> E["dist/slots/0..N.png"]
   E --> F["render-preview.ts<br/>450×320 mockups"]
@@ -54,8 +54,9 @@ flowchart LR
 ```
 
 1. `render-theme.ts` renders the source images under the **same names** as NSPanel Easy's `hmi/dev/pics`.
-2. `build.sh images` clones NSPanel Easy at the chosen tag, puts these sources on top and runs the upstream
-   `generate_images.sh`: it outputs numbered "slots", one opaque image per location in the HMI.
+2. `build.sh images` clones NSPanel Easy at the chosen tag, checks that upstream uses each of these sources, puts
+   them on top and runs the upstream `generate_images.sh`: it outputs numbered "slots", one opaque image per
+   location in the HMI.
 3. `render-preview.ts` rebuilds the pages from these slots, to judge the result without a panel.
 4. `build.sh tft` re-imports the slots into the upstream HMI and compiles the TFT with Nextion Editor, in the
    `sztupy/nextion-scripts` Docker container.
@@ -68,13 +69,14 @@ A few technical choices:
 - **Text over the artwork.** Each text in the HMI crops its background from the background image. Bold artwork stays
   in the bottom corners and in the center of the home page; elsewhere, only pale silhouettes.
 - **Amber means "on".** No drawing uses this color: only the active tile is amber.
-- **Slot 79.** The upstream `mapping.yaml` uses the same source for the off tile by day and by night. I rebuild it
-  separately (`overrides/79.png`), copied after generation.
+- **Tiles.** Since v2026.11.19, NSPanel Easy takes one 100 × 100 image per state (`button_dark_off.png`,
+  `button_light_on.png`…) and places it itself at the eight positions, on the day or night background. My themes
+  draw the eight tiles on a full page; `render-theme.ts` crops the first one.
 
 ## 🧰 Hardware and requirements
 
 - A **Sonoff NSPanel EU** (480 × 320, of which the 30 px on the right are hidden by the frame) already running
-  NSPanel Easy.
+  NSPanel Easy, v2026.11.19 or later.
 - **Node.js ≥ 22.18** (the `.ts` files run directly, without compilation) and `npm install`.
 - **WSL** (or Linux) with Docker, ImageMagick, `python3-yaml` and git, for `build.sh`.
 - For uploading from the PC: Python 3, `pip install websockets`, a Home Assistant access token and the ESPHome
@@ -90,8 +92,9 @@ node scripts/render-preview.ts octobre    # → themes/octobre/dist/preview/*.pn
 bash build.sh octobre tft                 # in WSL → themes/octobre/dist/nspanel_landscape.tft
 ```
 
-`bash build.sh octobre` (without a step) runs `images` then `tft`. `UPSTREAM_TAG` (default `v2026.10.7`) selects the
-NSPanel Easy version: it must be **the one flashed** on the panels, otherwise the panel rejects the TFT.
+`bash build.sh octobre` (without a step) runs `images` then `tft`. `UPSTREAM_TAG` (default `v2026.12.0`) selects the
+NSPanel Easy version: it must be **the one flashed** on the panels, because the TFT carries this number and the
+firmware compares it with its own.
 
 Upload an ESPHome firmware over OTA without opening the UI, through the Device Builder ingress:
 
@@ -101,14 +104,20 @@ PYTHONIOENCODING=utf-8 python scripts/esphome_ingress.py install <panel>.yaml
 python scripts/builder_jobs.py            # status of the latest jobs, if the follow-up stays silent
 ```
 
-The TFT itself is published at a URL that the firmware reads (`nextion_update_url` on the NSPanel Easy side).
+The TFT itself is published at a URL that the firmware reads (`nextion_update_url` on the NSPanel Easy side). The
+**Update TFT display** button, on the device's page in Home Assistant, then uploads it; without this URL, the button
+uploads the official TFT.
+
+The panel starts with the night images. The **Background type** setting of the device switches to the day ones
+(`Light (Under construction)`).
 
 ## ⚠️ Limitations and pitfalls
 
-- A TFT is only valid for **one** NSPanel Easy version. With each new version: change `UPSTREAM_TAG`, rerun the
-  whole chain and check that `mapping.yaml` has not renumbered the overridden slots.
-- On reboot, a firmware whose TFT is older than the one it expects uploads `nextion_update_url` on its own:
-  publish the new TFT **before** flashing the firmware.
+- **One TFT per NSPanel Easy version.** With each new version: change `UPSTREAM_TAG`, rerun the whole chain and look
+  at the mockups. If upstream renames an image or changes its format, `build.sh images` stops and names it; without
+  this check, the panel would keep the original image without any message.
+- On reboot, a firmware whose TFT carries another version uploads `nextion_update_url` on its own, or the official
+  TFT if this URL is not set: set it and publish the new TFT **before** flashing the firmware.
 - The upstream AutoHotkey scripts lose the keystrokes of the "TFT file output" menu when the editor window is not
   active. `nextion/UpdateImagesFixed.ahk` and `nextion/CompileFixed.ahk` activate the window before each sequence.
 - The mockups use a system font instead of the HMI font: the layout, the images and the colors are those of the TFT,
