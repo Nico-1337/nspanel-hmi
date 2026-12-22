@@ -1,8 +1,8 @@
 /**
  * render-preview.ts — maquettes des écrans d'un thème, par pièce et par moment, à partir des
  * VRAIS slots générés (`themes/<theme>/dist/slots`, cf. build.sh images) et de la géométrie du
- * HMI amont (nextion2text, v2026.10.6). Sortie : `themes/<theme>/dist/preview/*.png` (450×320,
- * la zone visible du NSPanel EU).
+ * HMI amont (`hmi/src/nspanel_landscape/pages`, v2026.12.0). Sortie : `themes/<theme>/dist/preview/*.png`
+ * (450×320, la zone visible du NSPanel EU).
  *
  * Ce sont des maquettes : polices système à la place de Sarasa, valeurs relevées dans HA le
  * 2026-10-22 ; la mise en page, les images et les couleurs sont celles du TFT.
@@ -119,7 +119,8 @@ function buttons(m: Moment, label: string, tiles: Tile[]): string {
   let b = `<image width="480" height="320" href="${slot(bgSlot(m))}"/>`;
   b += text(10, 0, 300, 30, 3, label, c.main, "left");
   b += icon(385, 0, 95, 45, 8, "mdi:close-circle", c.navigation);
-  const pos: [number, number][] = [[17, 45], [124, 45], [231, 45], [338, 45], [17, 176], [124, 176], [231, 176], [338, 176]];
+  // Objets `button01pic` à `button08pic` (y = 45 / 176 avant v2026.11.19).
+  const pos: [number, number][] = [[17, 65], [124, 65], [231, 65], [338, 65], [17, 196], [124, 196], [231, 196], [338, 196]];
   tiles.forEach((t, i) => {
     const [x, y] = pos[i]!;
     b += `<clipPath id="t${i}"><rect x="${x}" y="${y}" width="100" height="100"/></clipPath>`;

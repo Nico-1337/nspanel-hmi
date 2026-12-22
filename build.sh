@@ -3,17 +3,17 @@
 #
 #   ./build.sh <theme> [images|tft|all]     (défaut : all)
 #
-#   images : sources du thème → slots opaques numérotés (generate_images.sh amont) + overrides
+#   images : sources du thème → slots opaques numérotés (generate_images.sh amont)
 #   tft    : réimport des slots dans le HMI amont puis compilation (Nextion Editor 1.68.2 sous Wine)
 #
 # Le HMI et les images sources viennent du dépôt NSPanel Easy AU TAG flashé sur les panneaux
-# (UPSTREAM_TAG) : le TFT n'est valable que pour cette version (sinon « Version mismatch »).
+# (UPSTREAM_TAG, v2026.11.19 au minimum) : le TFT porte ce numéro et le firmware le compare au sien.
 # Sortie : themes/<theme>/dist/nspanel_landscape.tft (+ slots/ pour les maquettes).
 set -euo pipefail
 
 THEME="${1:?usage: build.sh <theme> [images|tft|all]}"
 STEP="${2:-all}"
-UPSTREAM_TAG="${UPSTREAM_TAG:-v2026.10.7}"
+UPSTREAM_TAG="${UPSTREAM_TAG:-v2026.12.0}"
 IMAGE="sztupy/nextion-scripts:latest"
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,23 +22,34 @@ CACHE="${HOME}/nspanel/upstream-${UPSTREAM_TAG}"
 WORK="${HOME}/nspanel/work-${THEME}"
 DIST="${THEME_DIR}/dist"
 
-[[ -d "${THEME_DIR}/pics" ]] || { echo "thème non rendu : node scripts/render-theme.ts ${THEME}" >&2; exit 1; }
+[[ -f "${THEME_DIR}/palette.json" ]] || { echo "thème non rendu : node scripts/render-theme.ts ${THEME}" >&2; exit 1; }
 
 if [[ ! -d "${CACHE}" ]]; then
   git clone -q --depth 1 --branch "${UPSTREAM_TAG}" https://github.com/edwardtfn/NSPanel-Easy.git "${CACHE}"
 fi
 
+# Une source que mapping.yaml ne cite pas serait ignorée EN SILENCE, et le panneau garderait l'image
+# d'origine : c'est ce qui arrive quand l'amont change le format de ses images. On s'arrête avant.
+check_sources() {
+  local file unknown=()
+  while IFS= read -r file; do
+    grep -qF "${file}" "${CACHE}/hmi/dev/pics/mapping.yaml" || unknown+=("${file}")
+  done < <(cd "${THEME_DIR}/pics" && find . -name '*.png' -printf '%P\n')
+  if (( ${#unknown[@]} )); then
+    echo "NSPanel Easy ${UPSTREAM_TAG} n'utilise pas ces images du thème (format changé ?) :" >&2
+    printf '  %s\n' "${unknown[@]}" >&2
+    exit 1
+  fi
+}
+
 build_images() {
+  check_sources
   rm -rf "${WORK}" && mkdir -p "${WORK}"
   cp -a "${CACHE}/hmi/dev/pics" "${WORK}/pics"
   # Sources du thème par-dessus les sources amont (mêmes chemins relatifs).
   cp -a "${THEME_DIR}/pics/." "${WORK}/pics/"
   bash "${WORK}/pics/generate_images.sh" landscape > "${WORK}/generate.log"
   local out="${WORK}/pics/landscape"
-  # Slots que mapping.yaml ne sait pas varier jour/nuit : recomposés par render-theme.ts.
-  if [[ -d "${THEME_DIR}/overrides" ]]; then
-    cp "${THEME_DIR}/overrides/"*.png "${out}/"
-  fi
   local count
   count=$(ls "${out}" | sed 's/\.png$//' | sort -n | tail -1)
   for i in $(seq 0 "${count}"); do
@@ -82,6 +93,6 @@ build_tft() {
 case "${STEP}" in
   images) build_images ;;
   tft) build_tft ;;
-  all) build_images && build_tft ;;
+  all) build_images; build_tft ;;
   *) echo "étape inconnue : ${STEP}" >&2; exit 1 ;;
 esac
