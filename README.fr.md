@@ -14,9 +14,10 @@ macros, mais des fonds et des tuiles dessinés pour chaque saison.
 
 *Vidéo de 15 s, sans son : cliquer sur l'image. Les valeurs affichées sont fictives.*
 
-| Accueil, le jour | Accueil, la nuit |
+| Le jour | La nuit |
 | :---: | :---: |
 | <img src="docs/preview/bureau-home-jour.png" width="360" alt="Accueil du thème octobre, le jour : arbre d'automne"> | <img src="docs/preview/bureau-home-nuit.png" width="360" alt="Accueil du thème octobre, la nuit : lune, sorcière, citrouilles"> |
+| <img src="docs/preview/bureau-boutons-jour.png" width="360" alt="Page de boutons, le jour : tuiles éteintes brunes, tuiles allumées ambre"> | <img src="docs/preview/bureau-boutons-nuit.png" width="360" alt="Page de boutons, la nuit : tuiles éteintes prune, tuiles allumées ambre"> |
 | <img src="docs/preview/wc-notification-jour.png" width="360" alt="Page de notification, le jour"> | <img src="docs/preview/bureau-entites-nuit.png" width="360" alt="Page d'entités, la nuit"> |
 
 *Maquettes 450 × 320 du thème « octobre », recomposées à partir des vraies images du TFT.*
@@ -41,6 +42,10 @@ Fiche du projet sur mon site : [nholder.fr/projets/nspanel.html](https://nholder
 Les dessins viennent de `scripts/art/`. Je les ai repris de l'application de mes écrans muraux, pour que les
 panneaux et les écrans portent le même décor. Le chalet de décembre est découpé dans une illustration générée par une
 IA (OpenAI), une image pour le jour et une pour la nuit.
+
+| « decembre », le jour | « decembre », la nuit |
+| :---: | :---: |
+| <img src="docs/preview/decembre/bureau-home-jour.png" width="360" alt="Accueil du thème de décembre, le jour : un chalet du marché sous la neige"> | <img src="docs/preview/decembre/bureau-home-nuit.png" width="360" alt="Accueil du thème de décembre, la nuit : le même chalet, éclairé"> |
 
 ## ⚙️ Comment ça marche
 

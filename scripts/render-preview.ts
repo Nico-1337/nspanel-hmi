@@ -4,8 +4,8 @@
  * HMI amont (`hmi/src/nspanel_landscape/pages`, v2026.12.0). Sortie : `themes/<theme>/dist/preview/*.png`
  * (450×320, la zone visible du NSPanel EU).
  *
- * Ce sont des maquettes : polices système à la place de Sarasa, valeurs relevées dans HA le
- * 2026-10-22 ; la mise en page, les images et les couleurs sont celles du TFT.
+ * Ce sont des maquettes : polices système à la place de Sarasa, valeurs d'exemple ; la mise en page,
+ * les images et les couleurs sont celles du TFT.
  *
  * Usage : node scripts/render-preview.ts [octobre|novembre|decembre]
  */
@@ -24,6 +24,15 @@ const theme = THEMES[name];
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "themes", name, "dist");
 const out = join(root, "preview");
 mkdirSync(out, { recursive: true });
+
+/** Ce que les maquettes affichent selon le thème : un jour de son mois et la température dehors. */
+const EXEMPLE = {
+  octobre: { jour: "jeudi 22 octobre", dehors: "15,3°C" },
+  novembre: { jour: "mercredi 11 novembre", dehors: "7,8°C" },
+  decembre: { jour: "mardi 22 décembre", dehors: "1,8°C" },
+}[name];
+const dateLongue = `${EXEMPLE.jour} 2026`;
+const dateCourte = EXEMPLE.jour.replace(" ", ", ");
 
 type Moment = "nuit" | "jour";
 const AMBRE = "#ff9800";
@@ -164,15 +173,15 @@ function notification(m: Moment, title: string, body: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Contenu des 3 panneaux (automations blueprint au 2026-10-22, états relevés dans HA)
+// Contenu des 3 panneaux (réglages du blueprint, valeurs d'exemple)
 // ---------------------------------------------------------------------------
 
 const screens: Record<string, (m: Moment) => string> = {
   "bureau-home": (m) => home(m, {
     chips: [{ icon: "mdi:air-conditioner", on: false }, { icon: "mdi:lightbulb-group", on: true }, { icon: "mdi:music", on: false }],
-    outdoor: "15,3°C",
+    outdoor: EXEMPLE.dehors,
     indoor: "21,7°C",
-    date: "mercredi 22 octobre 2026",
+    date: dateLongue,
     values: [{ icon: "mdi:water-percent", value: "62 %" }, { icon: "mdi:flash", value: "382 W" }, { icon: "mdi:lightning-bolt", value: "64,4 kWh" }],
     buttons: [{ icon: "mdi:music", on: false }, { icon: "mdi:lightbulb-group", on: true }, { icon: "mdi:heart", on: false }],
     entities: true,
@@ -200,16 +209,16 @@ const screens: Record<string, (m: Moment) => string> = {
   ]),
   "sdb-home": (m) => home(m, {
     chips: [],
-    outdoor: "15,3°C",
+    outdoor: EXEMPLE.dehors,
     indoor: "21,6°C",
-    date: "mercredi, 22 octobre",
+    date: dateCourte,
     hw: [{ label: "Spots", on: false }, { label: "Déco", on: false }],
   }),
   "wc-home": (m) => home(m, {
     chips: [{ icon: "mdi:music", on: false }],
-    outdoor: "15,3°C",
+    outdoor: EXEMPLE.dehors,
     indoor: "21,4°C",
-    date: "mercredi, 22 octobre",
+    date: dateCourte,
     buttons: [{ icon: "mdi:volume-high", on: false }],
     entities: true,
     hw: [{ label: "Spots", on: true }, { label: "Suspension", on: true }],
@@ -218,9 +227,9 @@ const screens: Record<string, (m: Moment) => string> = {
   // Propositions du 2026-10-22 (réglages blueprint seulement, aucune retouche du HMI).
   "sdb-home-proposition": (m) => home(m, {
     chips: [{ icon: "mdi:music", on: false }],
-    outdoor: "15,3°C",
+    outdoor: EXEMPLE.dehors,
     indoor: "21,6°C",
-    date: "mercredi, 22 octobre",
+    date: dateCourte,
     values: [{ icon: "mdi:water-boiler", value: "52 L" }],
     buttons: [{ icon: "mdi:music", on: false }, { icon: "mdi:heart", on: false }],
     entities: true,
@@ -235,9 +244,9 @@ const screens: Record<string, (m: Moment) => string> = {
   ]),
   "wc-home-proposition": (m) => home(m, {
     chips: [{ icon: "mdi:music", on: false }],
-    outdoor: "15,3°C",
+    outdoor: EXEMPLE.dehors,
     indoor: "21,4°C",
-    date: "mercredi, 22 octobre",
+    date: dateCourte,
     buttons: [{ icon: "mdi:volume-high", on: false }, { icon: "mdi:heart", on: false }],
     entities: true,
     hw: [{ label: "Spots", on: true }, { label: "Suspension", on: true }],

@@ -28,7 +28,7 @@ kept and only the images (day/night backgrounds, splash, tiles) are replaced by 
 | `scripts/builder_jobs.py` | Lists the last 4 Device Builder jobs; `[job_id]` shows the last 40 lines of output. |
 | `scripts/hmi_patch.py` | Rewrites whole attributes (x, y, w, h, font, pco…) of objects in a `.hmi` in place, on their original width. Requires a Nextion2Text folder (not provided). |
 | `scripts/hmi_crc_search.py` | Research tool: tries CRC32 variants to find the page CRC of a `.hmi`. Requires Nextion2Text. |
-| `docs/preview/*.png` | Published mockups of the October theme (outputs of `render-preview.ts`). |
+| `docs/preview/*.png` | Published mockups of the October theme (outputs of `render-preview.ts`); `docs/preview/decembre/`: the December home page. |
 | `themes/` | Generated, not in the repository. `.gitignore` says `/themes/`, with the leading slash: without it, `scripts/themes/` is left out too and nothing runs. |
 | `.gitattributes` | Keeps `*.sh` in LF in a Windows clone: bash (WSL, container) breaks on CRLF. |
 
@@ -83,7 +83,7 @@ python3 scripts/hmi_patch.py <in.hmi> <out.hmi> <Nextion2Text_dir> <patch.json>
 - Drawings: random positions always through `rng(seed)` for reproducible builds.
 - A theme exports exactly: `TEXT`, `textRgb565`, `backgroundDark`, `backgroundLight`, `backgroundSplash`,
   `tileActive`, `tileInactiveDark`, `tileInactiveLight`. A new theme is registered in `THEMES` of
-  `render-theme.ts` AND of `render-preview.ts`.
+  `render-theme.ts` AND of `render-preview.ts`, where `EXEMPLE` also needs its date (check the weekday).
 
 ## Invariants not to break
 
